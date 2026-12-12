@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diorama Rally v241</title>
+<title>Diorama Rally v242</title>
 <meta name="claude:search" content="A cozy 3D rally driving game through hand-painted diorama countryside, with seasons, weather and day turning to night. Steer by holding the left or right side of the screen, or switch on autopilot and watch. Painterly woods, hills, villages and snow, rendered with WebGL.">
 <script>try{window.__lookRaw=localStorage.getItem('drLook');window.__lookR=window.__lookRaw==='current'?0:1;}catch(e){window.__lookR=1;window.__lookRaw='unreadable';}</script>
 <script>try{localStorage.setItem('drNoVillage','0');localStorage.setItem('drFps30','0');localStorage.removeItem('drRlOff');}catch(e){}</script>
@@ -11230,7 +11230,7 @@ void main(){
     #include <shadowmap_vertex>
   #endif
 }`;
-const SURF_FS = /* glsl */`
+const SURF_FS = (/[?&]nolean/.test(location.search)?'#define NO_LEAN\n':'')+ /* glsl */`
 #include <common>
 #include <packing>
 #include <bsdfs>
@@ -11321,7 +11321,7 @@ void main(){
 #endif
   vec3 N = normalize(vN);
   float sh = shadowFaded(getShadowMask(), vWorld);
-#if defined(KIND_TERRAIN)||defined(KIND_BUILD)||defined(KIND_BARK)||defined(KIND_FILL)||defined(KIND_ROCK)||defined(KIND_PATH)||defined(KIND_PROP)
+#if !defined(NO_LEAN) && (defined(KIND_TERRAIN)||defined(KIND_BUILD)||defined(KIND_BARK)||defined(KIND_FILL)||defined(KIND_ROCK)||defined(KIND_PATH)||defined(KIND_PROP))
   if(uLeanS>0.5){
     vec3 la = vCol.rgb;
   #if defined(KIND_BARK)
@@ -15705,7 +15705,7 @@ function warmShaders(){const t0=performance.now(),n0=renderer.info.programs.leng
   scene.traverse(o=>{if(o.customDepthMaterial)add(o.material,o.customDepthMaterial);});
   for(const [m,d] of window.__surfAll||[])add(m,d);
   if(typeof GROVES!=='undefined'){const walk=(v,dd)=>{if(!v||dd>4)return;if(v.isMaterial)return;if(v.mat&&v.mat.isMaterial){add(v.mat,v.depth);return;}if(typeof v==='object')for(const k in v)walk(v[k],dd+1);};walk(GROVES.mats(),0);}
-  const pr=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.compile(scene,camera);renderer.compile(ws,camera,scene);try{const hv=headBeam.visible;headBeam.visible=rackBeam.visible=!hv;renderer.compile(scene,camera);renderer.compile(ws,camera,scene);headBeam.visible=rackBeam.visible=hv;}catch(e){console.warn('warm beams',e);}const fg=scene.fog;scene.fog=null;renderer.compile(wd,camera,scene);scene.fog=fg;/* v240: the shadow pass compiles its own versions of the depth materials (instanced, no fog, shadow camera) the first time each kind of scenery casts a shadow, which froze the drive for 0.6-0.8 s. Draw every pair once, plain and instanced, as invisible triangles in the real scene with the shadow map forced, so those versions compile here behind the title. */let shN=0;if(!window.__noWarmShadow){const sg=new THREE.Group(),au=renderer.shadowMap.autoUpdate,n1=renderer.info.programs.length;try{const dz=new Set();for(const [m,d] of pairs){const k=m.uuid+'/'+d.uuid;if(dz.has(k))continue;dz.add(k);for(const inst of [false,true]){const o=inst?new THREE.InstancedMesh(g,m,1):new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=d;sg.add(o);}}scene.add(sg);renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}catch(e){console.warn('warm shadow pass',e);}scene.remove(sg);for(const o of sg.children)if(o.isInstancedMesh)o.dispose();renderer.shadowMap.autoUpdate=au;renderer.shadowMap.needsUpdate=true;shN=renderer.info.programs.length-n1;}renderer.setRenderTarget(pr);window.__warm={ms:Math.round(performance.now()-t0),programs:renderer.info.programs.length-n0,shadowPass:shN};}
+  const pr=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.compile(scene,camera);renderer.compile(ws,camera,scene);try{const hv=headBeam.visible;headBeam.visible=rackBeam.visible=!hv;renderer.compile(scene,camera);renderer.compile(ws,camera,scene);headBeam.visible=rackBeam.visible=hv;}catch(e){console.warn('warm beams',e);}const fg=scene.fog;scene.fog=null;renderer.compile(wd,camera,scene);scene.fog=fg;/* v240: the shadow pass compiles its own versions of the depth materials (instanced, no fog, shadow camera) the first time each kind of scenery casts a shadow, which froze the drive for 0.6-0.8 s. Draw every pair once (plain meshes: the game instances through its own attributes, never THREE.InstancedMesh) as invisible triangles in the real scene with the shadow map forced, so those versions compile here behind the title. */let shN=0;if(!window.__noWarmShadow){const sg=new THREE.Group(),au=renderer.shadowMap.autoUpdate,n1=renderer.info.programs.length;try{const dz=new Set();for(const [m,d] of pairs){const k=m.uuid+'/'+d.uuid;if(dz.has(k))continue;dz.add(k);{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=d;sg.add(o);}}scene.add(sg);renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);}catch(e){console.warn('warm shadow pass',e);}scene.remove(sg);renderer.shadowMap.autoUpdate=au;renderer.shadowMap.needsUpdate=true;shN=renderer.info.programs.length-n1;}renderer.setRenderTarget(pr);window.__warm={ms:Math.round(performance.now()-t0),programs:renderer.info.programs.length-n0,shadowPass:shN};}
 function tick(dt,draw,sync){
   P();
   let ph;
