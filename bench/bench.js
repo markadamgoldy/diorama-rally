@@ -25,7 +25,8 @@ const srv=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.split('
  await pg.waitForFunction(()=>window.__rally&&window.__rally.dbg,null,{timeout:120000});
  const loadMs=Date.now()-t0;
  await pg.waitForTimeout(3000);
- await pg.evaluate(()=>{const b=document.getElementById('bAuto');if(b)b.click();});
+ await pg.mouse.click(195,620);await pg.waitForTimeout(1500); // 'Tap to begin' releases the opening hold (taps on the button bar don't)
+ await pg.evaluate(()=>{const S=window.__rally.S;window.__hold=false;if(!S.auto){const b=document.getElementById('bAuto');if(b)b.click();}});
  await pg.waitForTimeout(4000);
  const r=await pg.evaluate(async secs=>{const C=window.__C;const s0={...C};let fr=0;const js0=performance.now();const T=[];
    await new Promise(res=>{let last=performance.now();const f=()=>{const n=performance.now();T.push(n-last);last=n;fr++;if(n-js0<secs*1000)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});

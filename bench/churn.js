@@ -20,11 +20,12 @@ const srv=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.split('
  await pg.goto(`http://localhost:${port}/index.html?seed=424242`);
  await pg.waitForFunction(()=>window.__rally&&window.__rally.dbg,null,{timeout:180000});
  await pg.waitForTimeout(3000);
- await pg.evaluate(()=>{const b=document.getElementById('bAuto');if(b)b.click();});
+ await pg.mouse.click(195,620);await pg.waitForTimeout(1500); // 'Tap to begin' releases the opening hold (taps on the button bar don't)
+ await pg.evaluate(()=>{const S=window.__rally.S;window.__hold=false;if(!S.auto){const b=document.getElementById('bAuto');if(b)b.click();}});
  const r=await pg.evaluate(async secs=>{const R=window.__rally,rd=R.dbg.renderer,T=R.dbg.THREE,C=window.__CH;
    let rts=0;const os=T.WebGLRenderTarget.prototype.setSize;T.WebGLRenderTarget.prototype.setSize=function(w,h,d){if(w!==this.width||h!==this.height)rts++;return os.call(this,w,h,d);};
    let pr=0;const op=rd.setPixelRatio.bind(rd);rd.setPixelRatio=v=>{pr++;return op(v);};
    const p0=rd.info.programs.length,c0={...C};const qs=new Set(),ls=new Set();let fr=0,long=0,last=performance.now();const t0=last;
    await new Promise(res=>{const f=()=>{const n=performance.now();if(n-last>250)long++;last=n;fr++;qs.add(+R.quality.toFixed(2));ls.add(window.__lightLv);if(n-t0<secs*1000)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});
-   return {frames:fr,rtResizes:rts,pixelRatioSets:pr,msaaReallocs:C.newRT-c0.newRT,readPixels:C.readPx-c0.readPx,newShaders:rd.info.programs.length-p0,qualities:[...qs],lightLevels:[...ls],km:R.dbg.S?+(R.dbg.S.dist/1000).toFixed(2):null,lean:!!window.__lean};},secs);
+   return {frames:fr,rtResizes:rts,pixelRatioSets:pr,msaaReallocs:C.newRT-c0.newRT,readPixels:C.readPx-c0.readPx,newShaders:rd.info.programs.length-p0,qualities:[...qs],lightLevels:[...ls],km:R.S?+(R.S.dist/1000).toFixed(2):null,lean:!!window.__lean};},secs);
  console.log(JSON.stringify(r));await br.close();srv.close();})();

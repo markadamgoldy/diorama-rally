@@ -39,5 +39,5 @@ const srv=http.createServer((req,res)=>{let u=decodeURIComponent(req.url.split('
    for(const k in agg){for(const m in agg[k])agg[k][m]=Math.round(agg[k][m]/frames);}
    for(const k in rts){for(const m in rts[k])rts[k][m]=Math.round(rts[k][m]/frames);}
    const tot=Object.values(agg).reduce((s,a)=>({draws:s.draws+a.draws,inst:s.inst+a.inst,tri:s.tri+a.tri}),{draws:0,inst:0,tri:0});
-   return {natural,pinned:{light:window.__lightLv,q:R.quality,lodS:window.__lodS,groveBB:window.__groveBB},km:+(R.dbg.S?R.dbg.S.dist/1000:-1),tot,rts,agg};},[LIGHT,Q]);
+   return {natural,pinned:{light:window.__lightLv,q:R.quality,lodS:window.__lodS,groveBB:window.__groveBB},km:+(R.S.dist/1000),tot,rts,agg};},[LIGHT,Q]);
  console.log(JSON.stringify(out));await br.close();srv.close();})();
