@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Diorama Rally v242 phone test</title>
+<title>Diorama Rally v243 phone test</title>
 <meta name="claude:search" content="Launcher for a phone speed test of the Diorama Rally driving game: four links open the same build and road with the new or old sky and with or without the Lean shader branch, so drives can be compared from their run logs.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#171614);--fg:light-dark(#1f1d1a,#f0ece4);--mut:light-dark(#6b655c,#a59e92);--card:light-dark(#fff,#22201d);--line:light-dark(#e2dccf,#3a3630)}
@@ -12,12 +12,12 @@ a.b{display:flex;justify-content:space-between;align-items:center;gap:12px;text-
 a.b strong{font-size:18px}a.b span{color:var(--mut);font-size:14px;text-align:right}
 ol{padding-left:20px}li{margin:4px 0}
 </style></head><body><main>
-<h1>v242 phone test: which part is slow?</h1>
-<p>Same build, same road (seed 303705855), Lean off. Each link changes one thing. If one pair is clearly faster, that part is the slowdown.</p>
-<a class="b" href="index.html?seed=303705855&amp;sky=new"><strong>1. As normal</strong><span>new sky, Lean branch in</span></a>
-<a class="b" href="index.html?seed=303705855&amp;sky=old"><strong>2. Old sky</strong><span>tests the new clouds</span></a>
-<a class="b" href="index.html?seed=303705855&amp;sky=new&amp;nolean"><strong>3. No Lean branch</strong><span>tests the world shaders</span></a>
-<a class="b" href="index.html?seed=303705855&amp;sky=old&amp;nolean"><strong>4. Both off</strong><span>closest to V177</span></a>
+<h1>v243 phone test: which part is slow?</h1>
+<p>Same build, same road (seed 303705855) and same sky (afternoon, 30% cloud), Lean off. Each link changes one thing. If one pair is clearly faster, that part is the slowdown.</p>
+<a class="b" href="index.html?seed=303705855&amp;skyseed=779154633&amp;sky=new"><strong>1. As normal</strong><span>new sky, Lean branch in</span></a>
+<a class="b" href="index.html?seed=303705855&amp;skyseed=779154633&amp;sky=old"><strong>2. Old sky</strong><span>tests the new clouds</span></a>
+<a class="b" href="index.html?seed=303705855&amp;skyseed=779154633&amp;sky=new&amp;nolean"><strong>3. No Lean branch</strong><span>tests the world shaders</span></a>
+<a class="b" href="index.html?seed=303705855&amp;skyseed=779154633&amp;sky=old&amp;nolean"><strong>4. Both off</strong><span>closest to V177</span></a>
 <ol>
 <li>Phone cool and off the charger. Rest a few minutes with the screen off between drives.</li>
 <li>Drive about 3 minutes each (autopilot is fine). Don't use New road or Refresh.</li>
