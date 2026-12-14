@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diorama Rally v250</title>
+<title>Diorama Rally v251</title>
 <meta name="claude:search" content="A cozy 3D rally driving game through hand-painted diorama countryside, with seasons, weather and day turning to night. Steer by holding the left or right side of the screen, or switch on autopilot and watch. Painterly woods, hills, villages and snow, rendered with WebGL.">
 <script>try{window.__lookRaw=localStorage.getItem('drLook');window.__lookR=window.__lookRaw==='current'?0:1;}catch(e){window.__lookR=1;window.__lookRaw='unreadable';}</script>
 <script>try{localStorage.setItem('drNoVillage','0');localStorage.setItem('drFps30','0');localStorage.removeItem('drRlOff');}catch(e){}</script>
@@ -83,6 +83,7 @@ body.photo #phHint{display:block}
   <button id="bRefresh" type="button" title="Rebuild the world here (land, roads, trees) with the sky and land unchanged, like the Sky button does">Refresh world</button>
   <button id="b30" type="button" aria-pressed="false" title="Hold an even 30 frames a second (sharper picture, steadier motion)">30 fps</button><button id="bAB" type="button" title="Drive on autopilot and time 8 variants, 5 minutes">A/B drive</button><button id="bSkyT" type="button" title="Rest, then drive with each part of Sky New switched off, 8 minutes">Sky test</button><button id="bWxT" type="button" title="Rest, then drive in each kind of weather and time of day, about 9 minutes">Weather test</button><button id="bScn" type="button" title="Drive with one kind of scenery hidden at a time, about 5 minutes">Scenery test</button><button id="bLean" type="button" title="Lean mode: auto (when the phone slows), always, or off">Lean: auto</button><button id="bLook" type="button" title="Restored look (old trees, sharpness and clouds) or the current V221 look; the game restarts itself">Look: restored</button><button id="bNoVil" type="button" title="Leave Village Square out of the course (the game restarts itself)">Village: in</button>
   <button id="bBuild" type="button" title="Build stamp: the Section Inspector shows the same stamp when it was built with this page">Build 53bdefd</button>
+  <button id="bDetail" type="button" title="Switch parts of the picture on and off and see the frame time">Detail menu</button>
   <button id="bPerf" type="button" title="Time this view with each part switched off in turn">Perf test</button>
   <button id="bStart" type="button" title="Frame times of the first 45 seconds after opening">Start log</button>
   <button id="bRunLog" type="button" title="Copy this drive's performance timeline (one row per 5 s)">Run log</button>
@@ -9139,7 +9140,7 @@ const fieldMat=new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,de
       /* re-sharpen the outline only: alpha gets a steeper curve (colour stays smooth), so silhouettes stay crisp painted edges */
       float a0=s.a,a1=mix(a0,smoothstep(.08,.62,a0),.75);s.rgb*=a1/max(a0,1e-4);s.a=a1;
       if(s.a<.002)discard;gl_FragColor=s;}`});
-const field=new THREE.Mesh(new THREE.SphereGeometry(50000,48,24),fieldMat);field.frustumCulled=false;field.renderOrder=100;scene.add(field);
+const field=new THREE.Mesh(new THREE.SphereGeometry(50000,48,24),fieldMat);field.frustumCulled=false;field.renderOrder=100;scene.add(field);window.__gdField=field;
 
 let SLICES=32;
 /* temporal accumulation: each refresh uses a new jitter and blends 40% into what the cube held, so the march grain averages out
@@ -14863,7 +14864,7 @@ window.__opBegin=()=>{if(!OP.on||OP.go)return;if(window.__tHQset)window.__tHQset
 // lands on the burst)
 window.__opSkip=()=>{if(!OP.on||!OP.go||OP.t>OP_T.d1-.3||performance.now()-OP.w0<350)return;OPB.snap=1;OP.t=OP_T.d1;OP.t0=OP.t;OP.w0=performance.now();
   window.__opHitWall=performance.now()+(OP.B-OP.t)*1000;if(window.__music&&window.__music.realign)window.__music.realign();};
-addEventListener('pointerdown',e=>{if(OP.on&&OP.go&&!window.__hold&&!(e.target&&e.target.closest&&e.target.closest('.bar,#dev')))window.__opSkip();},{capture:true});
+addEventListener('pointerdown',e=>{if(OP.on&&OP.go&&!window.__hold&&!(e.target&&e.target.closest&&e.target.closest('.bar,#dev,#gdMenu')))window.__opSkip();},{capture:true});
 function opEnd(){opbReset();OP.on=false;OP.q=null;OP.fov=0;window.__opRpm=null;opDispose();}
 function opTick(dt){
   // the game started some other way (a dev tool or Section view's Drive here cleared the hold without a tap): no opener
@@ -15578,13 +15579,105 @@ window.RUNLOG=RUNLOG;
    if((!HL.wantT&&!window.__rpTest)||window.__noHL||paused||photo.on||!S.started||(S.intro>0)||document.hidden||(typeof OP!=='undefined'&&OP.on)||performance.now()-HL.last<+(window.__rpGap??60000))return;
    let e=lastJ&&simTime-lastJ.at<1.2?lastJ:lastD&&simTime-lastD.at<.4?lastD:null;if(!e&&HL.wantT&&!window.__noHLFall&&!S.air&&performance.now()-HL.wantT>+(window.__hlFallMs??8000))e={t0:simTime-1.5,t1:simTime,kind:'pass'};if(e&&e.t0>=oldest()){if(open(e))begin(e);else{if(e===lastJ)lastJ=null;else lastD=null;}}}catch(err){console.warn('hl',err);}};
  requestAnimationFrame(loop);})();
+/* v251: detail menu (dev mode). Switch parts of the picture off to see what they cost in frame time. Objects are hidden
+   only for the moment each scene is drawn and put back straight after, so the game's own culling and streaming are
+   untouched; textures are swapped for a 1x1 white one with the same colour space (no shader recompiles). */
+(()=>{const OFF=window.__gdOff={};
+ const KINDS={trees:'Trees',grass:'Grass and flowers',build:'Buildings and props',rock:'Rocks',water:'Water',car:'Car',far:'Distant backdrop (painted)'};
+ const catM=new WeakMap();
+ function matCat(m){if(!m)return null;let c=catM.get(m);if(c!==undefined)return c;const d=m.defines||{};
+  c=m.isMeshToonMaterial||d.KIND_BUILD||d.KIND_PROP?'build':d.KIND_ROCK?'rock':d.KIND_BROOK?'water':d.GFADE?'grass':(d.KIND_BARK||d.KIND_FILL||d.CARD_RANDOM||d.CARD_DIR||d.CARD_UPRIGHT)?'trees':null;
+  catM.set(m,c);return c;}
+ function objCat(o){if(o===CAR.car)return 'car';if(o===window.__gdField)return 'far';if(o===water)return 'water';const u=o.userData||{};if(u.grove||u.shProxy||o.name==='shadowProxies')return 'trees';
+  if(u.reach)return null;/* road pieces share the props' material kind */if(u.smoke||u.yard||u.lights)return 'build';if(o.isMesh||o.isPoints){const m=Array.isArray(o.material)?o.material[0]:o.material;return matCat(m);}return null;}
+ const hid=[];let any=false;
+ function hide(o){const ch=o.children;for(let i=0;i<ch.length;i++){const c=ch[i];if(!c.visible)continue;const k=objCat(c);if(k&&OFF[k]){c.visible=false;hid.push(c);continue;}if(c.children.length)hide(c);}}
+ // textures
+ const white={},swapped=[];
+ const wh=cs=>white[cs]||(white[cs]=(()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.colorSpace=cs;t.needsUpdate=true;return t;})());
+ const plain=t=>t&&t.isTexture&&!t.isRenderTargetTexture&&!t.isDepthTexture&&!t.isDataTexture&&!t.isCubeTexture&&!t.isData3DTexture&&!t.isDataArrayTexture&&!t.isCompressedTexture&&!t.isVideoTexture&&t.image;
+ let seenMr=new WeakSet();
+ // draws a frame
+ let calls=0,callsF=0;
+ const rdR=renderer.render.bind(renderer);
+ renderer.render=function(sc,cam){let n=0;if(any&&sc===scene){hide(scene);n=hid.length;}
+  try{rdR(sc,cam);}finally{for(let i=0;i<n;i++)hid[i].visible=true;hid.length=0;calls+=renderer.info.render.calls;}};
+ const extra=[
+  ['sky','Sky',v=>{window.__psOff=v?1:0;}],
+  ['shadow','Shadows (frozen)',null],
+  ['bloom','Bloom',null],
+  ['rays','Light shafts and sun glow',v=>{window.__postLite=v?1:0;}],
+  ['blur','Speed blur',v=>{window.__noBlur=v?1:0;}],
+  ['dust','Dust and motes',null],
+  ['tex','Textures (white instead)',null]];
+ const SYS=[['cap','30 fps cap',()=>!!window.__fps30,v=>{window.__fps30=v;window.__capChanged=1;}],
+  ['qauto','Auto sharpness',()=>!window.__qLock,v=>{window.__qLock=v?0:1;}],
+  ['pause','Slow-mode pause',()=>!window.__noBreath,v=>{window.__noBreath=v?0:1;}]];
+ function apply(){any=false;for(const k in KINDS)if(OFF[k])any=true;
+  const dv=!OFF.dust;dustPts.visible=dv;motes.visible=dv;cloudScene.children.forEach(c=>c.visible=dv);dustScene.children.forEach(c=>c.visible=dv);
+  if(!OFF.tex&&swapped.length){for(const [o,k,t] of swapped)o[k]=t;swapped.length=0;seenMr=new WeakSet();}
+  window.__gdAny=any||Object.values(OFF).some(Boolean);}
+ window.__gdBloomOff=()=>!!OFF.bloom;
+ // per frame: shadows, textures, draw count
+ let ivs=[],lastT=0,fr={ms:0,p90:0,fps:0,draws:0};
+ const loop=t=>{requestAnimationFrame(loop);if(OFF.shadow)renderer.shadowMap.autoUpdate=false;else if(window.__gdShWas){renderer.shadowMap.autoUpdate=true;}window.__gdShWas=!!OFF.shadow;
+  if(OFF.tex){const ss=seenMr;const walk=o=>{const ch=o.children;for(let i=0;i<ch.length;i++){const c=ch[i];const m=c.material;if(m){for(const mm of Array.isArray(m)?m:[m]){if(!ss.has(mm)){ss.add(mm);texSwapM(mm);}}}if(c.children.length)walk(c);}};walk(scene);}
+  if(lastT){const d=t-lastT;if(d>0&&d<1000)ivs.push(d);}lastT=t;callsF=calls;calls=0;fr.drawsAcc=(fr.drawsAcc||0)+callsF;fr.nF=(fr.nF||0)+1;
+  if(ivs.length>=30||(ivs.length&&ivs.reduce((a,b)=>a+b,0)>1000)){const s=ivs.slice().sort((a,b)=>a-b);fr.ms=s[s.length>>1];fr.p90=s[Math.floor(s.length*.9)];fr.fps=1000/(ivs.reduce((a,b)=>a+b,0)/ivs.length);fr.draws=Math.round(fr.drawsAcc/fr.nF);fr.drawsAcc=0;fr.nF=0;ivs=[];if(panel&&panel.isConnected)readout();}};
+ function texSwapM(m){for(const k of ['map','alphaMap','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','bumpMap','gradientMap']){const t=m[k];if(plain(t)){swapped.push([m,k,t]);m[k]=wh(t.colorSpace);}}
+  const U=m.uniforms;if(U)for(const k in U){const u=U[k],t=u&&u.value;if(plain(t)){swapped.push([u,'value',t]);u.value=wh(t.colorSpace);}}}
+ requestAnimationFrame(loop);
+ // measuring: median frame over 5 s with the current switches
+ const results=[];let measuring=false;
+ function stateText(){const off=[...Object.keys(KINDS).filter(k=>OFF[k]).map(k=>KINDS[k]),...extra.filter(e=>OFF[e[0]]).map(e=>e[1])];
+  return (off.length?'off: '+off.join(', '):'everything on')+` | cap ${window.__fps30?'on':'off'}, sharpness ${quality.toFixed(2)}${window.__qLock?' held':' auto'}`;}
+ async function measure(btn){if(measuring)return;measuring=true;btn.textContent='Measuring...';const a=[];let l=0,dA=0,dN=0;
+  await new Promise(r=>{const t0=performance.now()+700;const f=t=>{if(t<t0){l=t;requestAnimationFrame(f);return;}if(l)a.push(t-l);l=t;dA+=callsF;dN++;if(t-t0<5000)requestAnimationFrame(f);else r();};requestAnimationFrame(f);});
+  a.sort((x,y)=>x-y);const md=a[a.length>>1]||0,p9=a[Math.floor(a.length*.9)]||0,lg=a.filter(x=>x>50).length;
+  results.push(`${md.toFixed(1)} ms (90% ${p9.toFixed(0)}, ${lg} over 50 ms), ${Math.round(dA/Math.max(1,dN))} draws, km ${(S.dist/1000).toFixed(2)} | ${stateText()}`);
+  measuring=false;btn.textContent='Measure 5 s';draw();}
+ // the panel
+ let panel=null,ro=null,list=null;
+ function readout(){if(ro)ro.textContent=`${fr.fps.toFixed(0)} fps   ${fr.ms.toFixed(1)} ms (90% ${fr.p90.toFixed(0)})   ${fr.draws} draws   sharpness ${quality.toFixed(2)}`;}
+ function row(label,on,set){const b=document.createElement('button');b.type='button';b.className='gdRow';const sy=()=>{const v=on();b.setAttribute('aria-pressed',String(v));b.innerHTML=`<span>${label}</span><b>${v?'On':'Off'}</b>`;};sy();b.addEventListener('click',()=>{set(!on());sy();});return b;}
+ function draw(){if(!panel)return;panel.innerHTML='';
+  const hd=document.createElement('div');hd.className='gdHead';hd.innerHTML='<strong>Detail menu</strong>';const x=document.createElement('button');x.type='button';x.textContent='Close';x.addEventListener('click',close);hd.appendChild(x);panel.appendChild(hd);
+  ro=document.createElement('div');ro.className='gdRo';panel.appendChild(ro);readout();
+  const tip=document.createElement('p');tip.className='gdTip';tip.textContent='For a fair reading, first turn off the 30 fps cap and auto sharpness (under Speed settings). Then switch one thing at a time and press Measure 5 s on a similar stretch of road, once with it on and once off.';panel.appendChild(tip);
+  const h1=document.createElement('div');h1.className='gdSec';h1.textContent='Picture';panel.appendChild(h1);
+  for(const k in KINDS)panel.appendChild(row(KINDS[k],()=>!OFF[k],v=>{OFF[k]=!v;apply();}));
+  for(const [k,lab,fn] of extra)panel.appendChild(row(lab,()=>!OFF[k],v=>{OFF[k]=!v;if(fn)fn(!v);apply();}));
+  const h2=document.createElement('div');h2.className='gdSec';h2.textContent='Speed settings';panel.appendChild(h2);
+  for(const [k,lab,get,set] of SYS)panel.appendChild(row(lab,get,set));
+  const act=document.createElement('div');act.className='gdAct';
+  const all=document.createElement('button');all.type='button';all.textContent='All on';all.addEventListener('click',()=>{for(const k in OFF)if(OFF[k]){OFF[k]=false;const e=extra.find(e=>e[0]===k);if(e&&e[2])e[2](false);}apply();draw();});
+  const ms=document.createElement('button');ms.type='button';ms.textContent='Measure 5 s';ms.addEventListener('click',()=>measure(ms));
+  const cp=document.createElement('button');cp.type='button';cp.textContent='Copy results';cp.addEventListener('click',()=>{const _vm=/v(\d+)/.exec(document.title);const txt=`Detail menu V${_vm?_vm[1]:'?'} seed ${window.__rally?window.__rally.seed:'?'}\n`+results.join('\n');const ok=__copyNow(txt);cp.textContent=ok?'Copied':'Copy failed';setTimeout(()=>cp.textContent='Copy results',1500);});
+  act.append(all,ms,cp);panel.appendChild(act);
+  list=document.createElement('pre');list.className='gdList';list.textContent=results.length?results.join('\n'):'Measurements show here.';panel.appendChild(list);}
+ function open(){if(!panel){panel=document.createElement('div');panel.id='gdMenu';}document.body.appendChild(panel);draw();}
+ function close(){if(panel)panel.remove();}
+ window.__gdMenu={open,close,toggle:()=>panel&&panel.isConnected?close():open(),results};
+ {const st=document.createElement('style');st.textContent=`#gdMenu{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px));width:min(340px,calc(100% - 16px));max-height:calc(100% - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;z-index:60;padding:10px 12px 12px;background:rgba(20,16,40,.9);color:#fff;font:14px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;border-radius:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:pan-y}
+#gdMenu button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;min-height:40px;padding:6px 10px}
+#gdMenu .gdHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#gdMenu .gdHead strong{font-size:16px}
+#gdMenu .gdRo{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.35);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+#gdMenu .gdTip{margin:0 0 6px;font-size:12px;opacity:.75}#gdMenu .gdSec{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+#gdMenu .gdRow{display:flex;width:100%;justify-content:space-between;align-items:center;margin:0 0 5px;text-align:left}
+#gdMenu .gdRow[aria-pressed=false]{background:rgba(255,120,90,.28);border-color:rgba(255,150,120,.5)}
+#gdMenu .gdAct{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#gdMenu .gdAct button{flex:1 1 auto}
+#gdMenu .gdList{margin:8px 0 0;white-space:pre-wrap;font:11.5px/1.4 ui-monospace,Menlo,monospace;opacity:.9;-webkit-user-select:text;user-select:text}`;document.head.appendChild(st);}
+ {const b=document.getElementById('bDetail');if(b)b.addEventListener('click',()=>window.__gdMenu.toggle());}
+ if(/[?&]detailmenu/.test(location.search))document.body.classList.add('dev'),setTimeout(open,500);
+})();
 (()=>{if(window.__noCrashLog)return;const ck=()=>new Date().toTimeString().slice(0,8); const save=clean=>{try{localStorage.setItem('drLastRun',JSON.stringify({t:Date.now(),clean:clean?1:0,text:RUNLOG.text(true).slice(-60000)}));}catch(e){}}; setInterval(()=>{if(!document.hidden)save(0);},5000);addEventListener('pagehide',()=>save(1)); setInterval(()=>{try{if(document.hidden)return;const C=window.__glc||{},m=renderer.info.memory;let wb=0;try{wb=GROVES.live.size;}catch(e){}  const E=window.__rlEv;E&&E.push(`${ck()} state: GL buffers ${C.liveN|0} (${((C.liveB||0)/1048576).toFixed(0)} MB), VAOs ${(C.vao|0)-(C.vaoDel|0)}, geo ${m.geometries}, tex ${m.textures}, woods ${wb}, q ${quality.toFixed(2)} L${window.__lightLv|0}${window.__isoStep?', test step '+window.__isoStep:''}, ${(S.dist/1000).toFixed(2)} km`);}catch(e){}},10000);})();
 function frame(now){try{_labTick(now);}catch(e){}if(window.__brUntil&&now<window.__brUntil){last=now;requestAnimationFrame(frame);return;}
   if(window.__fps30&&!window.__perfUncap&&now-_f30<25){requestAnimationFrame(frame);return;}if(window.__maxQ&&S.started&&!paused){const g=renderer.getContext(),Q=window.__gq||(window.__gq=[]);while(Q.length){const st=g.clientWaitSync(Q[0].s,0,0);if(st===g.ALREADY_SIGNALED||st===g.CONDITION_SATISFIED||now-Q[0].t>300){if(now-Q[0].t>300){window.__gqStall=(window.__gqStall||0)+1;if(window.__gqStall>=5){window.__maxQ=0;window.__rlEv&&window.__rlEv.push(`${new Date().toTimeString().slice(0,8)} queue: GPU fences never finish here, switch turned off`);}}g.deleteSync(Q[0].s);Q.shift();}else break;}if(window.__rlEv&&now-(window.__gqT||0)>10000){if(window.__qSkip>(window.__gqS||0))window.__rlEv.push(`${new Date().toTimeString().slice(0,8)} queue: waited for the GPU on ${window.__qSkip-(window.__gqS||0)} frames in the last 10 s`);window.__gqT=now;window.__gqS=window.__qSkip;}if(Q.length>=window.__maxQ){window.__qSkip++;requestAnimationFrame(frame);return;}}_f30=now;const _rlS=performance.now(),_rlI=now-last;if(window.__gft)window.__gft.push(now);if(!window.__qT0&&S.started)window.__qT0=window.__lgtT0=performance.now();
   try{STARTLOG.frame(now-last,renderer.info.programs.length);}catch(e){}
   const _rawI=Math.min(250,now-last);const dt=Math.min(.05,(now-last)/1000);last=now;
   ft=lerp(ft,dt*1000,.05);qTimer+=_rawI/1000;_qWin.push(_rawI);window.__ftR=(window.__ftR||_rawI)+(_rawI-(window.__ftR||_rawI))*.1;
-  {window.__qFT=(window.__qFT||0)+_rawI/1000;(window.__qFW||(window.__qFW=[])).push(_rawI);if(window.__qFT>=.5&&(window.__qFW.length>=3||window.__qFT>=1.2)){const w=window.__qFW.sort((x,y)=>x-y),m=w[w.length>>1];window.__qFW=[];window.__qFT=0;window.__qFM=m;if(!window.__noQFast&&!photo.on&&!window.__perfOn&&!paused&&!window.__rpOn&&!(performance.now()<(window.__brUntil||0))&&S.started&&w.length>=2&&m>(window.__qFast??36)&&quality>qMin+.001){const q0=quality;window.__qDnT=performance.now();quality=Math.max(qMin,quality*Math.max(.7,Math.sqrt(30/m)));resize();qTimer=0;_qWin.length=0;window.__qFastN=(window.__qFastN||0)+1;try{localStorage.setItem('drQuality',quality.toFixed(2));}catch(e){}try{window.__rlEv&&window.__rlEv.push(`${new Date().toTimeString().slice(0,8)} sharpness ${q0.toFixed(2)} -> ${quality.toFixed(2)} (frames ${Math.round(m)} ms)`);}catch(e){}}}}if(qTimer>2&&(window.__perfOn||photo.on||window.__tHQ)){qTimer=0;_qWin.length=0;}
+  {window.__qFT=(window.__qFT||0)+_rawI/1000;(window.__qFW||(window.__qFW=[])).push(_rawI);if(window.__qFT>=.5&&(window.__qFW.length>=3||window.__qFT>=1.2)){const w=window.__qFW.sort((x,y)=>x-y),m=w[w.length>>1];window.__qFW=[];window.__qFT=0;window.__qFM=m;if(!window.__noQFast&&!window.__qLock&&!photo.on&&!window.__perfOn&&!paused&&!window.__rpOn&&!(performance.now()<(window.__brUntil||0))&&S.started&&w.length>=2&&m>(window.__qFast??36)&&quality>qMin+.001){const q0=quality;window.__qDnT=performance.now();quality=Math.max(qMin,quality*Math.max(.7,Math.sqrt(30/m)));resize();qTimer=0;_qWin.length=0;window.__qFastN=(window.__qFastN||0)+1;try{localStorage.setItem('drQuality',quality.toFixed(2));}catch(e){}try{window.__rlEv&&window.__rlEv.push(`${new Date().toTimeString().slice(0,8)} sharpness ${q0.toFixed(2)} -> ${quality.toFixed(2)} (frames ${Math.round(m)} ms)`);}catch(e){}}}}if(qTimer>2&&(window.__perfOn||photo.on||window.__tHQ)){qTimer=0;_qWin.length=0;}
+  if(qTimer>2&&window.__qLock){qTimer=0;_qWin.length=0;}
   if(qTimer>2){qTimer=0;const _qs=_qWin.slice().sort((a,b)=>a-b),fm=_qs[_qs.length>>1]||ft;_qWin.length=0;
     const _lk=window.__fps30&&!window.__perfOn,_hi=_lk?37:24,_lo=_lk?35:18.5,_p9=_lk?40:24;
     if(_lk&&quality>Math.min(qMax,window.__capQ??.75)+.001&&S.started&&!photo.on){quality=Math.min(qMax,window.__capQ??.75);resize();}
@@ -15758,7 +15851,7 @@ function tick(dt,draw,sync){
   prU.uAmt.value=wx.precip*(wx.snow>=.5?.6:1);
   camera.updateMatrixWorld();FOGU.uFogSunDirV.value.copy(light.dir).transformDirection(camera.matrixWorldInverse);
   if(!photo.free){const pm=photo.on&&!window.__rpOn;if(pm!==_detPhoto){_detPhoto=pm;LW.LODD.scale=pm?2:(window.__lodS??.5);LW.grassCM.U.uGrassR.value=pm?72:(window.__lightGR||42);if(typeof GROVES!=='undefined')GROVES.setDetail(pm?1:(window.__leafK??.6));}camera.getWorldDirection(_dFwd);_dFwd.y=0;if(_dFwd.lengthSq()>1e-6)_dFwd.normalize();DCAM.value.copy(camera.position).addScaledVector(_dFwd,pm?0:FOCUS_AHEAD);if(pm)LW.G.uGFwd.value.set(0,0);else LW.G.uGFwd.value.set(_dFwd.x,_dFwd.z);}if(SECV.on)SECV.frame();LW.setTime(simTime+(window.__swayT||0));LW.G.uFarCut.value=Math.min(scene.fog.far+30,window.__farMax||380);window.__treeCut=LW.G.uFarCut.value;LW.G.uFarHard.value=_blOn()&&!window.__farSoft?1:0;LW.update(SECV.on?SECV.reach():Math.min(scene.fog.far+30,window.__farMax||380));LW.G.uThinW.value=window.__thinOld?.05:.1;distCull();P('treeLOD');if(typeof GROVES!=='undefined')GROVES.update(DCAM.value,SECV.on?SECV.reach():Math.min(scene.fog.far+30,window.__farMax||380));P('woodsUpdate');if(!lwBaked){lwBaked=1;LW.bakeAll();}else if((lwBakeT+=dt)>.15){lwBakeT=0;const _j0=performance.now();LW.tickBake();const _jd=performance.now()-_j0;if(_jd>2)(window.__rlJ||(window.__rlJ=[])).push('imp'+Math.round(_jd));}P('impostorBake');if(typeof GLOWS!=='undefined'&&!SECV.on)GLOWS.frame(dt);
-  P('lightCPU');if(!PIECE_MODE)renderPano(dt);P('skyRepaint');
+  P('lightCPU');if(!PIECE_MODE&&!(window.__gdOff&&window.__gdOff.far))renderPano(dt);P('skyRepaint');
   renderer.setRenderTarget(rt);if(PIECE_MODE){SKYF.aim(camera);window.__rsk=window.__fastRes;try{if(window.__skyNew)psDraw(rt);else{SKYF.G.uPsOn.value=0;FOGU.uPsAirOn.value=0;FOGU.uPsBgOn.value=0;renderer.render(SKYF.scene,SKYF.cam);}}finally{window.__rsk=0;}_fl();P('skyField');renderer.autoClear=false;renderer.clearDepth();renderer.render(scene,camera);renderer.autoClear=true;}else renderer.render(scene,camera);_fl();_flTick();P('mainScene');
   if(PIECE_MODE&&!SECV.on){skyRays(rt,postCam);P('skyRays');}if(window.__prof){window.__prof.calls=(window.__prof.calls||0)+renderer.info.render.calls;window.__prof.tris=(window.__prof.tris||0)+renderer.info.render.triangles;renderer.info.reset();}
   // dust: thickness layer, then the merged cloud drawn back into the picture
@@ -15768,7 +15861,7 @@ function tick(dt,draw,sync){
   P('dustPasses');cloudMat.uniforms.tDust.value=dustRT.texture;cloudMat.uniforms.uTime.value=simTime;
   {const l=FOGU.uFogSunDirV.value;const m=Math.hypot(l.x,l.y)||1;cloudMat.uniforms.uL2.value.set(l.x/m,l.y/m);}
   renderer.setRenderTarget(rt);renderer.autoClear=false;{const _hl=typeof OP!=='undefined'&&OP.halos;window.__rsk=window.__fastRes;renderer.render(cloudScene,postCam);window.__rsk=_hl?window.__fastRes:0;window.__rinv=_hl?0:window.__fastRes;renderer.render(clodScene,camera);window.__rsk=0;window.__rinv=_hl?window.__fastRes:0;}if(typeof OP!=='undefined'&&OP.halos){const ml=camera.layers.mask,au=renderer.shadowMap.autoUpdate,bg=scene.background;renderer.shadowMap.autoUpdate=false;scene.background=null;camera.layers.set(29);renderer.render(scene,camera);camera.layers.mask=ml;renderer.shadowMap.autoUpdate=au;scene.background=bg;}window.__rinv=0;renderer.autoClear=true;P('dustComposite');
-  if(typeof GLOWS!=='undefined'){if(!SECV.on)GLOWS.bloom(rt,postMat);else postMat.uniforms.uBloomI.value=0;}P('bloom');quad.material=postMat;postMat.uniforms.tPaint.value=rt.texture;postMat.uniforms.tDepth.value=rt.depthTexture;renderer.setRenderTarget(null);{const _pl=window.__postLite,_pb=window.__postBands,U=postMat.uniforms,_sv=U.uSunVis.value,_ro=U.uRayOn.value;if(_pl){U.uSunVis.value=0;U.uRayOn.value=0;}if(_pb>1){const _sz=renderer.getSize(new THREE.Vector2()),bh=Math.ceil(_sz.y/_pb);renderer.setScissorTest(true);for(let i=0;i<_pb;i++){renderer.setScissor(0,i*bh-1,_sz.x,bh+2);renderer.render(postScene,postCam);}renderer.setScissorTest(false);}else renderer.render(postScene,postCam);if(_pl){U.uSunVis.value=_sv;U.uRayOn.value=_ro;}}if(window.__maxQ&&S.started&&!paused){const g=renderer.getContext(),sy=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);if(sy)(window.__gq||(window.__gq=[])).push({s:sy,t:performance.now()});g.flush();}P('post');
+  if(typeof GLOWS!=='undefined'){if(!SECV.on&&!(window.__gdBloomOff&&window.__gdBloomOff()))GLOWS.bloom(rt,postMat);else postMat.uniforms.uBloomI.value=0;}P('bloom');quad.material=postMat;postMat.uniforms.tPaint.value=rt.texture;postMat.uniforms.tDepth.value=rt.depthTexture;renderer.setRenderTarget(null);{const _pl=window.__postLite,_pb=window.__postBands,U=postMat.uniforms,_sv=U.uSunVis.value,_ro=U.uRayOn.value;if(_pl){U.uSunVis.value=0;U.uRayOn.value=0;}if(_pb>1){const _sz=renderer.getSize(new THREE.Vector2()),bh=Math.ceil(_sz.y/_pb);renderer.setScissorTest(true);for(let i=0;i<_pb;i++){renderer.setScissor(0,i*bh-1,_sz.x,bh+2);renderer.render(postScene,postCam);}renderer.setScissorTest(false);}else renderer.render(postScene,postCam);if(_pl){U.uSunVis.value=_sv;U.uRayOn.value=_ro;}}if(window.__maxQ&&S.started&&!paused){const g=renderer.getContext(),sy=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);if(sy)(window.__gq||(window.__gq=[])).push({s:sy,t:performance.now()});g.flush();}P('post');
   kmhEl.textContent=Math.round(Math.max(0,ph.f2)*3.6);
   kmEl.textContent=(S.dist/1000).toFixed(2)+' km';
   if(document.body.classList.contains('dev')&&(devT=(devT||0)+1)%10===1){const bo={};biomeOfS(S.idx,bo);
@@ -15851,7 +15944,7 @@ const beginEl=document.getElementById('begin');
 if(beginEl&&matchMedia('(pointer:fine)').matches)beginEl.textContent='Click to begin';
 function begin(e){if(!window.__hold)return;if(!window.__ready)return;
   if(e.type==='keydown'&&(e.key==='d'||e.key==='D'||e.key==='m'||e.key==='M'))return;
-  if(e.target&&e.target.closest&&e.target.closest('.bar,#dev'))return;
+  if(e.target&&e.target.closest&&e.target.closest('.bar,#dev,#gdMenu'))return;
   window.__hold=false;if(beginEl){beginEl.style.transition='opacity .6s';beginEl.style.opacity=0;beginEl.style.animation='none';}
   e.stopPropagation();if(e.type==='keydown')e.preventDefault();if(window.__opBegin)window.__opBegin();unlock();}
 addEventListener('pointerdown',begin,{capture:true});addEventListener('keydown',begin,{capture:true});
