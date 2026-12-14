@@ -15413,7 +15413,7 @@ canvas.addEventListener('wheel',e=>{if(!photo.on)return;e.preventDefault();if(ph
 addEventListener('keydown',e=>{if(!photo.on)return;
   if(e.key==='Escape'){if(document.body.classList.contains('clean'))document.body.classList.remove('clean');else setPhoto(false);}
   else if(e.key==='h'||e.key==='H')document.body.classList.toggle('clean');});
-let _f30=0;window.__fps30=(()=>{try{if(localStorage.getItem('drCap30v')!=='2'){localStorage.setItem('drCap30v','2');localStorage.removeItem('drFps30');}return localStorage.getItem('drFps30')==='1';}catch(e){return false;}})();
+let _f30=0;window.__fps30=(()=>{try{if(localStorage.getItem('drCap30v')!=='2'){localStorage.setItem('drCap30v','2');localStorage.removeItem('drFps30');}return localStorage.getItem('drFps30')==='1';}catch(e){return false;}})();if(/[?&]cap30/.test(location.search))window.__fps30=true;
 let _dcL=null,_dcT=-1e9,_dcN=0;const _dcV=new THREE.Vector3();
 function distCull(){ const now=performance.now();
   if(!_dcL||now-_dcT>2500){ _dcT=now; _dcL=[]; scene.traverse(o=>{ const d=o.isMesh&&o.material&&o.material.defines; if(d&&(d.KIND_BUILD||d.KIND_ROCK||d.KIND_PROP)){
