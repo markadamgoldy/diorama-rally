@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diorama Rally v251</title>
+<title>Diorama Rally v252</title>
 <meta name="claude:search" content="A cozy 3D rally driving game through hand-painted diorama countryside, with seasons, weather and day turning to night. Steer by holding the left or right side of the screen, or switch on autopilot and watch. Painterly woods, hills, villages and snow, rendered with WebGL.">
 <script>try{window.__lookRaw=localStorage.getItem('drLook');window.__lookR=window.__lookRaw==='current'?0:1;}catch(e){window.__lookR=1;window.__lookRaw='unreadable';}</script>
 <script>try{localStorage.setItem('drNoVillage','0');localStorage.setItem('drFps30','0');localStorage.removeItem('drRlOff');}catch(e){}</script>
@@ -15611,7 +15611,6 @@ window.RUNLOG=RUNLOG;
   ['dust','Dust and motes',null],
   ['tex','Textures (white instead)',null]];
  const SYS=[['cap','30 fps cap',()=>!!window.__fps30,v=>{window.__fps30=v;window.__capChanged=1;}],
-  ['qauto','Auto sharpness',()=>!window.__qLock,v=>{window.__qLock=v?0:1;}],
   ['pause','Slow-mode pause',()=>!window.__noBreath,v=>{window.__noBreath=v?0:1;}]];
  function apply(){any=false;for(const k in KINDS)if(OFF[k])any=true;
   const dv=!OFF.dust;dustPts.visible=dv;motes.visible=dv;cloudScene.children.forEach(c=>c.visible=dv);dustScene.children.forEach(c=>c.visible=dv);
@@ -15643,12 +15642,18 @@ window.RUNLOG=RUNLOG;
  function draw(){if(!panel)return;panel.innerHTML='';
   const hd=document.createElement('div');hd.className='gdHead';hd.innerHTML='<strong>Detail menu</strong>';const x=document.createElement('button');x.type='button';x.textContent='Close';x.addEventListener('click',close);hd.appendChild(x);panel.appendChild(hd);
   ro=document.createElement('div');ro.className='gdRo';panel.appendChild(ro);readout();
-  const tip=document.createElement('p');tip.className='gdTip';tip.textContent='For a fair reading, first turn off the 30 fps cap and auto sharpness (under Speed settings). Then switch one thing at a time and press Measure 5 s on a similar stretch of road, once with it on and once off.';panel.appendChild(tip);
+  const tip=document.createElement('p');tip.className='gdTip';tip.textContent='For a fair reading, first turn off the 30 fps cap and lock the sharpness (q) under Speed settings. Then switch one thing at a time and press Measure 5 s on a similar stretch of road, once with it on and once off.';panel.appendChild(tip);
   const h1=document.createElement('div');h1.className='gdSec';h1.textContent='Picture';panel.appendChild(h1);
   for(const k in KINDS)panel.appendChild(row(KINDS[k],()=>!OFF[k],v=>{OFF[k]=!v;apply();}));
   for(const [k,lab,fn] of extra)panel.appendChild(row(lab,()=>!OFF[k],v=>{OFF[k]=!v;if(fn)fn(!v);apply();}));
   const h2=document.createElement('div');h2.className='gdSec';h2.textContent='Speed settings';panel.appendChild(h2);
   for(const [k,lab,get,set] of SYS)panel.appendChild(row(lab,get,set));
+  {const w=document.createElement('div');w.className='gdQ';const t=document.createElement('div');t.className='gdQt';t.textContent=window.__qLock?`Sharpness (q) locked at ${quality.toFixed(2)}`:`Sharpness (q) automatic, now ${quality.toFixed(2)}`;w.appendChild(t);
+   const bs=document.createElement('div');bs.className='gdQb';const mk=(lab,on,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.setAttribute('aria-pressed',String(on));b.addEventListener('click',()=>{fn();draw();});bs.appendChild(b);};
+   mk('Auto',!window.__qLock,()=>{window.__qLock=0;});
+   mk('Hold',false,()=>{window.__qLock=1;});
+   for(const v of [.35,.5,.6,.75,1,1.25,1.5])mk(String(v),!!window.__qLock&&Math.abs(quality-v)<.005,()=>{window.__qLock=1;quality=v;resize();});
+   w.appendChild(bs);panel.appendChild(w);}
   const act=document.createElement('div');act.className='gdAct';
   const all=document.createElement('button');all.type='button';all.textContent='All on';all.addEventListener('click',()=>{for(const k in OFF)if(OFF[k]){OFF[k]=false;const e=extra.find(e=>e[0]===k);if(e&&e[2])e[2](false);}apply();draw();});
   const ms=document.createElement('button');ms.type='button';ms.textContent='Measure 5 s';ms.addEventListener('click',()=>measure(ms));
@@ -15665,6 +15670,7 @@ window.RUNLOG=RUNLOG;
 #gdMenu .gdTip{margin:0 0 6px;font-size:12px;opacity:.75}#gdMenu .gdSec{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 #gdMenu .gdRow{display:flex;width:100%;justify-content:space-between;align-items:center;margin:0 0 5px;text-align:left}
 #gdMenu .gdRow[aria-pressed=false]{background:rgba(255,120,90,.28);border-color:rgba(255,150,120,.5)}
+#gdMenu .gdQ{margin:4px 0 0}#gdMenu .gdQt{font-size:13px;margin:2px 0 5px;opacity:.9}#gdMenu .gdQb{display:flex;flex-wrap:wrap;gap:5px}#gdMenu .gdQb button{flex:1 0 auto;min-width:44px}#gdMenu .gdQb button[aria-pressed=true]{background:rgba(120,200,255,.35);border-color:rgba(150,210,255,.7)}
 #gdMenu .gdAct{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#gdMenu .gdAct button{flex:1 1 auto}
 #gdMenu .gdList{margin:8px 0 0;white-space:pre-wrap;font:11.5px/1.4 ui-monospace,Menlo,monospace;opacity:.9;-webkit-user-select:text;user-select:text}`;document.head.appendChild(st);}
  {const b=document.getElementById('bDetail');if(b)b.addEventListener('click',()=>window.__gdMenu.toggle());}
